@@ -3,158 +3,254 @@
 #### Tredlyfile version number
 versionNumber=0.9.0
 #############################
- 
-# You can use variables within this file which should be interpreted by your Code repository, e.g. gitlabs or Bamboo.
-# You can also configure Tredly-Parse to interpret values or override values
- 
+
+# You can use variables within this file which should be interpreted by your
+# Code repository, e.g. gitlabs or Bamboo. You can also configure Tredly-Parse
+# to interpret values or override values
+
 ################################################################################
 #### CONTAINER NAME AND CONTAINER GROUP
- 
-## Container Name (required | unique per Partition | allowed=text, integer, underscore and dash)
-# This should contain your AppName and version number
+
+## Container Name [required]
+# Unique per Partition
+# Allowed values: text, integer, underscore (_) and dash (-)
+# This should contain your AppName and version number. This hostname of this
+# container will be equal to this value.
 containerName=coreMessages-v1
-  
-## Container Group (optional, allowed= text, integers, underscore and dash)
-# Only use this option if this Container is part of a group of containers
+
+## Container Group [optional]
+# Allowed values: text, integer, underscore (_) and dash (-)
+# Only use this option if this container is part of a group of containers
 containerGroup=MyContainerGroup
-## Container Options within Container Group
-# Container start order (optional, required if containerGroup is entered, allowed=1-99 | default=1)
-# Order in which this container is started within your containerGroup. 1 = most important 99 = least important.
-# Please note that if you update one container within your containerGroup, all containers will be rebuilt
+
+## Container Options within Container Group [optional]
+# ** Note: required if containerGroup is specified
+# Allowed values: a number from 1 (most important) to 99 (least important)
+# Default: 1
+# Order in which this container is started within your containerGroup
+# Please note that if you update one container within your containerGroup, all
+# containers will be rebuilt
 startOrder=1
-## Can Container be replicated within your containerGroup? (optional | required if containerGroup is entered | allowed=yes/no | default=no)
+
+## Replicate Container [optional]
+# When set to yes, this allows a container to be replicated within its
+# containerGroup
+# ** Note: required if containerGroup is specified
+# Allowed values: yes, no
+# Default: no
 replicate=no
-  
-## INFO
-# Hostname of container is containerName
- 
-###########################################################################################################
+
+
+################################################################################
 #### BUILD OPTIONS
-## Should Container be published on push to Tredly Host OR require manual publishing?
-# On push to Tredly-Host container will be validated and built. If publish=yes, the updated container will replace the current container.
-# To automatically build integration branch but manually build prod branch, you can use a variable.
-# (required, | allowed=yes/no | default=yes)
+
+## Publish container automatically [required]
+# When set to yes, on push to Tredly-Host this container will be automatically
+# validated and built. The updated container will replace the current container.
+# To automatically build integration branch but manually build prod branch, you
+# can use a variable.
+# Allowed values: yes, no
+# Default: yes
 publish=no
- 
-###########################################################################################################
+
+################################################################################
 #### TECHNICAL OPTIONS
-## Container options (optional | one per line | allowed=allow.sysvipc=1, allow.raw_sockets=true | default=blank)
-# PostgreSQL requires allow.sysvipc=1 | To allow ping set allow.raw_sockets=true. Both these options may have security implications.
+
+## Container options [optional]
+# This options will be set when the container is created. Supports multiple
+# options; one per line.
+# Allowed values: allow.sysvipc=1, allow.raw_sockets=true
+# Default: none
+# To allow ping set allow.raw_sockets=true.
+# PostgreSQL requires allow.sysvipc=1.
+# Note: Both these options may have security implications.
 technicalOptions=
- 
-###########################################################################################################
+technicalOptions=
+
+################################################################################
 ### RESOURCE LIMITS
-## Limit the Containers resource limits (optional).
-# It is recommended that use them so that a misconfigured container or buggy software does not effect other containers.
-# Container Maximum CPU in cores/percent (optional | allowed=integer + % | default=unlimited)
+## Limit resources used by this container.
+# It is recommended that resource limits so that a misconfigured container, or
+# buggy software, does not effect other containers on the same host.
+
+## Container Maximum CPU [optional]
+# Specify the total number of cores/percent this container can utilize
+# Allowed values: integer + %
+# Default: unlimited
 maxCpu=
-# Container hard drive size in GB (optional | allowed=integer or unlimited | default=unlimited)
+
+## Container Hard Disk Drive Size [optional]
+# Specify the total amount of disk space, in Gigabytes (GB) this container
+# will be allocated
+# Allowed values: integer
+# Default: unlimited
 maxHdd=
-# Container Maximum RAM in GB (optional | allowed=integer or unlimited | default=unlimited)
+
+## Container Maximum RAM [optional]
+# Specify the total amount of RAM, in Gigabytes (GB) this container can utilize
+# Allowed values: integer
+# Default: unlimited
 maxRam=
- 
- 
-##########################################################################################################
+
+################################################################################
 #### FIREWALL AND PROXY CONFIGURATION
- 
-## HTTP/HTTPS (layer7) PROXY CONFIGURATION
-# URL(s) the container services (optional | one per line).
-# If URL has urlCert entered proxy will automatically redirect HTTP traffic to HTTPS URL. If urlCert is not specified connections to HTTPS will result in 404 error.
- 
+
+## HTTP/HTTPS (layer7) Proxy Configuration [optional]
+# Group of properties for URL(s) the container services and responds to
+# Each group has 5 different properties that can be set:
+#
+# 1. url
+#     This is a full URL, including any additional path. Any traffic that is
+#     received by the host for this particular URL will be directed to this
+#     container. Only 1 URL can be specified per group of properties
+#     e.g. url=www.example.com/blah
+#
+# 2. urlRedirect [optional]
+#     Redirect any requests to the main url specified for this group. Allows
+#     multiple values; place each one a new line.
+#     e.g. urlRedirect=example.com
+#          urlRedirect=otherexample.com
+#
+# 3. urlCert [optional]
+#     SSL configuration for URL. urlCert is folder name containing server.crt
+#     and server.key for this URL. If URL has urlCert entered proxy will
+#     automatically redirect HTTP traffic to HTTPS URL. If urlCert is not
+#     specified connections to HTTPS will result in 404 error.
+#     e.g. urlCert=star.{{ENV}}.vuid.com
+#
+# 4. urlWebsocket [optional]
+#     Enable Websockets for this URL. Additional headers will be set by the
+#     layer7 proxy to allow Websocket connections to be persistent
+#     Allowed values: yes, no
+#     Default: no
+#
+# 5. urlMaxFileSize [optional]
+#     Set the maximum allowable upload size, in megabytes (m) or gigabytes (g)
+#     for this URL.
+#     Allowed values: value between 1m and 2g
+#     Default: 1m
+#     e.g. urlMaxFileSize=10m
+#
+# ***** Below is a example of 2 different URLs *****
+
 # URL 1
 url=www.{{ENV}}.example.com/blah
-# Redirect the above URL to another URL, both URLs must be configured in URL section.
 urlRedirect=
-# SSL configuration for URL. UrlCert is folder containing server.crt and server.key for this URL (optional (HTTP only) | allowed=folderName | default=blank)
 urlCert=star.{{ENV}}.vuid.com
-# Configure the above URL to handle web sockets (optional | allowed yes/no | default=no)
 urlWebsocket=
-# Set the max upload size for this URL, where m = megabytes, g = gigabytes (optional, allowed=1m - 2g | default 1m)
 urlMaxFileSize=10m
- 
+
 # URL 2
 url=www2.{{ENV}}.example.com/blah2
 urlRedirect=
 urlCert=
 urlWebsocket=
 urlMaxFileSize=
- 
-# If your container services a URL make sure you put port 443 as a tcpInPort option so this containers firewall is open
-# on this port and can receive traffic from the internal HTTP proxy.
- 
-## IPV4 PROXY (layer4)
-# Layer4 proxy allows the container to use the Hosts external IP and forward traffic to your container on specific ports (optional, default=no)
-# layer4Proxy cannot be used on port 80/443 (HTTP/HTTPS) as internal Proxy handles this traffic.
-# if layer4Proxy=yes tcpInPort and udpInPort options will be forwarded directly to your container from the Hosts external IP. 
-# Make sure the ports selected in the tcpInPort and udpInPort options are available on the Host running this container.
-layer4Proxy=
- 
-## FIREWALL
-# Incoming and outgoing Ports
-# Required if you want the container to be able to communicate with other container or the outside world (allowed=integer, any or blank | any=allPorts)
-# One port per line, tcp 80,443 outgoing and UDP 53 outgoing are required.
+
+# ***** End Example URL Section *****
+
+## IPv4 Proxy (layer4) [optional]
+# Layer4 proxy allows the container to use the Hosts external IP and forward
+# traffic to your container on specific ports. Make sure the ports selected in
+# tcpInPort and udpInPort options are available on the host.
+# ** Note: Cannot be used on port 80/443 (HTTP/HTTPS) as internal Proxy handles
+# this traffic. If layer4Proxy is set to yes, tcpInPort and udpInPort options
+# will be forwarded directly to your container from the hosts external IP.
+# Allowed values: yes, no
+# Default: no
+
+## Firewall - Incoming & Outgoing Ports
+# Required if you want this container to be able to communicate with other
+# container or the outside world
+# Allowed values: integer, any (all ports) or blank
+# One port per line
+# ** Note: tcpOutPort=80, tcpOutPort=443 and udpOutPort=53 are required values.
+# ** Note: if your container services a URL make sure tcpInPort=443 is set so
+# this containers firewall is open on this port and can receive traffic from
+# the internal HTTP proxy.
 tcpInPort=80
 tcpInPort=443
 udpInPort=
 tcpOutPort=80
 tcpOutPort=443
 udpOutPort=53
- 
-## IPV4 WHITELIST
-# Restrict traffic to your container (optional | allowed= IPv4 address, subnet | default=any).
-# Allowing communications between Containers in a Partition is done using containerGroup
-# Examples below.
-#ipv4Whitelist=119.148.74.196 # Hostnet VPN IP
-#ipv4Whitelist=119.148.85.128/25 # Vuid IP range
- 
-##########################################################################################################
-#### CUSTOM DNS SERVERS (optional | allowed=IP address or blank)
-# You can specify alternative DNS servers for your container to use.
-# If customDNS is blank or not specified then the internal DNS server will be used (recommended).
+
+## IPv4 Whitelist [optional]
+# Restrict traffic to this container to an ip address or network range.
+# Allowed values: valid IPv4 address and subnet
+# ** Note: Use containerGroup To allow communications between containers
+# in a partition
+# Default: any
+#ipv4Whitelist=1.2.3.4
+
+################################################################################
+#### CUSTOM DNS SERVERS [optional]
+# Specify alternative DNS servers for this container to use. If left blank, or
+# not specified, then the internal DNS server will be used (recommended).
+# Allowed values: valid IP address or none
+# Default: unlimited
 customDNS=
-   
-##########################################################################################################
-### ORDER OF OPERATION
-## This section is run in order of entry
-# Options available in this section:
-# 1. Container Start (onStart) and Stop (onStop) commands (optional | one per line)
-# 2. Package (software) installation (optional | one per line), dependencies are also installed.
-# 3. File/Folder mapping (optional | one per line | folders will be created in the container if they do not exist | Path is relative to container root (/) or partition root (partition/).
- 
+
+################################################################################
+### Custom Commands and Operations
+## Each command or operation in the section is run in order. All are
+# optional and each must be placed on a new line. The available options are:
+#
+# 1. onStart
+#       This command will be run when the container is started.
+#       e.g. onStart= mkdir /usr/local/pgsql
+#
+# 2. onStop:
+#       This command is run when the container is stopped, and before it
+#       is destroyed. onStop commands should alway be listed last.
+#       e.g. onStop= service postgresql stop
+#
+# 3. installPackage
+#       When this container is build, the package listed will be installed.
+#       Any dependencies of the package specified will be installed.
+#       e.g. installPackage=nginx
+#
+# 4. fileFolderMapping
+#       Consists of two parts: the source and destination.
+#       Source is relative to the container root (/) or
+#       partition root (partition/) on the host. Destination
+#       is the absolute path within the container where the file
+#       or folder will be copied. Folders will be created in
+#       the container first if they do not exist
+#       e.g. fileFolderMapping= postgresql.conf /usr/local/pgsql/data/
+#
+# ***** Below is a example of a typical Nginx and PostgreSQL install *****
+
 onStart= mkdir /usr/local/etc/example/sslFolder
- 
-fileFolderMapping=partition/ssl/star.{{ENV}}.vuid.com /usr/local/etc/example/sslFolder
+
+fileFolderMapping=partition/ssl/star.{{ENV}}.vuid.com /usr/local/etc/sslFolder
 fileFolderMapping=partition/credentials /usr/local/credentials
 onStart= mkdir /usr/local/pgsql
 onStart= mkdir /usr/local/pgsql/data
 onStart= mkdir /usr/local/pgsql/data/ssl
- 
+
 installPackage=nginx
 installPackage=postgreSQL
- 
+
 fileFolderMapping= postgresql.conf /usr/local/pgsql/data/
 fileFolderMapping= pg_hba.conf /usr/local/pgsql/data/
 fileFolderMapping= recovery.done /usr/local/pgsql/data/
 fileFolderMapping= server.key /usr/local/pgsql/data/ssl/
 fileFolderMapping= server.cert /usr/local/pgsql/data/ssl/
 fileFolderMapping= root.crt /usr/local/pgsql/data/ssl/
- 
-onStart= echo postgresql_enable=\\"YES\\" >> /etc/rc.conf
-onStart=/usr/local/etc/rc.d/postgresql initdb
- 
+
+onStart= sysrc postgresql_enable=yes
+onStart=/ usr/local/etc/rc.d/postgresql initdb
+
 installPackage=unbound
- 
+
 # PostgreSQL requires the server key to be installed before starting
-onStart= chmod 0600 /usr/local/pgsql/data/ssl/server.key && service postgresql start
- 
-############################################
-## ON CONTAINER STOP COMMANDS
-## Commands run when container stops or is terminated (one per line, optional)
-onStop= exampleCommand
- 
+onStart= chmod 0600 /usr/local/pgsql/data/ssl/server.key
+onStart= service postgresql start
+
+# Commands run when container stops or is terminated (one per line, optional)
+onStop= service postgresql stop
 onStop= exampleCommand2
- 
-## END ORDER OF ENTRY
-##########################################################################################################
-#### END OF FILE
+
+# ***** End Example Section *****
 ```
