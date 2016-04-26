@@ -1,7 +1,7 @@
 ```
 #############################
 #### Tredlyfile version number
-versionNumber=0.10.0
+versionNumber=0.9.0
 #############################
 
 # You can use variables within this file which should be interpreted by your
@@ -106,7 +106,7 @@ maxRam=
 #     of properties.
 #     e.g. url1=www.example.com/blah
 #
-# 2. urlRedirect [optional]
+# 2. urlRedirect [optional] [will be implemented for 0.10.0]
 #     Redirect any requests to the main url specified for this group. Allows
 #     multiple values; place each one a new line. You must include the protocol.
 #     e.g. urlRedirect1=http://example.com
@@ -139,18 +139,18 @@ maxRam=
 # ***** Below is a example of 2 different URLs *****
 
 # URL 1
-url1=www.{{ENV}}.example.com/blah
-urlRedirect1=
-urlCert1=star.{{ENV}}.vuid.com
-urlWebsocket1=
-urlMaxFileSize1=10m
+url=www.example.com/blah
+urlRedirect=
+urlCert=star.example.com
+urlWebsocket=
+urlMaxFileSize=10m
 
 # URL 2
-url2=www2.{{ENV}}.example.com/blah2
-urlRedirect2=
-urlCert2=
-urlWebsocket2=
-urlMaxFileSize2=
+url=www2.example.com/blah2
+urlRedirect=
+urlCert=
+urlWebsocket=
+urlMaxFileSize=
 
 # ***** End Example URL Section *****
 
