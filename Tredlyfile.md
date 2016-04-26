@@ -1,12 +1,12 @@
 ```
 #############################
 #### Tredlyfile version number
-versionNumber=0.9.0
+versionNumber=0.10.0
 #############################
 
 # You can use variables within this file which should be interpreted by your
 # Code repository, e.g. gitlabs or Bamboo. You can also configure Tredly-Parse
-# to interpret values or override values
+# to interpret values or override values.
 
 ################################################################################
 #### CONTAINER NAME AND CONTAINER GROUP
@@ -14,9 +14,9 @@ versionNumber=0.9.0
 ## Container Name [required]
 # Unique per Partition
 # Allowed values: text, integer, underscore (_) and dash (-)
-# This should contain your AppName and version number. This hostname of this
+# This should contain your AppName and version number. The hostname of this
 # container will be equal to this value.
-containerName=coreMessages-v1
+containerName=myContainer-v1
 
 ## Container Group [optional]
 # Allowed values: text, integer, underscore (_) and dash (-)
@@ -59,12 +59,11 @@ publish=no
 ## Container options [optional]
 # This options will be set when the container is created. Supports multiple
 # options; one per line.
-# Allowed values: allow.sysvipc=1, allow.raw_sockets=true
+# Allowed values: allow_sysvipc=1, allow_raw_sockets=true
 # Default: none
-# To allow ping set allow.raw_sockets=true.
-# PostgreSQL requires allow.sysvipc=1.
-# Note: Both these options may have security implications.
-technicalOptions=
+# To allow ping/traceroute set allow_raw_sockets=true.
+# PostgreSQL requires allow_sysvipc=1.
+# Note: Both of these options may have security implications.
 technicalOptions=
 
 ################################################################################
@@ -100,52 +99,54 @@ maxRam=
 # Each group has 5 different properties that can be set:
 #
 # 1. url
-#     This is a full URL, including any additional path. Any traffic that is
-#     received by the host for this particular URL will be directed to this
-#     container. Only 1 URL can be specified per group of properties
-#     e.g. url=www.example.com/blah
+#     This is a full URL, including any additional path, but excluding the protocol. 
+#     Any traffic that is received by the host for this particular URL will be directed to this
+#     container. Only 1 URL can be specified per group of properties.
+#     e.g. url1=www.example.com/blah
 #
 # 2. urlRedirect [optional]
 #     Redirect any requests to the main url specified for this group. Allows
-#     multiple values; place each one a new line.
-#     e.g. urlRedirect=example.com
-#          urlRedirect=otherexample.com
+#     multiple values; place each one a new line. You must include the protocol.
+#     e.g. urlRedirect1=http://example.com
+#          urlRedirect1=https://otherexample.com
 #
 # 3. urlCert [optional]
-#     SSL configuration for URL. urlCert is folder name containing server.crt
-#     and server.key for this URL. If URL has urlCert entered proxy will
-#     automatically redirect HTTP traffic to HTTPS URL. If urlCert is not
-#     specified connections to HTTPS will result in 404 error.
-#     e.g. urlCert=star.{{ENV}}.vuid.com
+#     SSL configuration for URL - corresponds to a ssl definition file within nginx/sslconfig. 
+#     urlCert is folder name containing server.crt and server.key for this URL. 
+#     If URL has urlCert entered proxy will automatically redirect HTTP traffic to HTTPS URL. 
+#     If urlCert is not specified connections to HTTPS will result in 404 error.
+#     e.g. urlCert1=star.{{ENV}}.vuid.com
 #
 # 4. urlWebsocket [optional]
 #     Enable Websockets for this URL. Additional headers will be set by the
-#     layer7 proxy to allow Websocket connections to be persistent
+#     layer7 proxy to allow Websocket connections to be persistent, and connection upgrades 
+#     of http:// to ws:// or https:// to wss:// will occur automatically.
 #     Allowed values: yes, no
 #     Default: no
+#     e.g. urlWebsocket1=yes
 #
 # 5. urlMaxFileSize [optional]
 #     Set the maximum allowable upload size, in megabytes (m) or gigabytes (g)
 #     for this URL.
 #     Allowed values: value between 1m and 2g
 #     Default: 1m
-#     e.g. urlMaxFileSize=10m
+#     e.g. urlMaxFileSize1=10m
 #
 # ***** Below is a example of 2 different URLs *****
 
 # URL 1
-url=www.{{ENV}}.example.com/blah
-urlRedirect=
-urlCert=star.{{ENV}}.vuid.com
-urlWebsocket=
-urlMaxFileSize=10m
+url1=www.{{ENV}}.example.com/blah
+urlRedirect1=
+urlCert1=star.{{ENV}}.vuid.com
+urlWebsocket1=
+urlMaxFileSize1=10m
 
 # URL 2
-url=www2.{{ENV}}.example.com/blah2
-urlRedirect=
-urlCert=
-urlWebsocket=
-urlMaxFileSize=
+url2=www2.{{ENV}}.example.com/blah2
+urlRedirect2=
+urlCert2=
+urlWebsocket2=
+urlMaxFileSize2=
 
 # ***** End Example URL Section *****
 
@@ -158,14 +159,15 @@ urlMaxFileSize=
 # will be forwarded directly to your container from the hosts external IP.
 # Allowed values: yes, no
 # Default: no
+layer4Proxy=
 
 ## Firewall - Incoming & Outgoing Ports
 # Required if you want this container to be able to communicate with other
-# container or the outside world
+# containers or the outside world.
 # Allowed values: integer, any (all ports) or blank
 # One port per line
 # ** Note: tcpOutPort=80, tcpOutPort=443 and udpOutPort=53 are required values.
-# ** Note: if your container services a URL make sure tcpInPort=443 is set so
+# ** Note: if your container services a URL make sure tcpInPort=80 or tcpInPort=443 is set so
 # this containers firewall is open on this port and can receive traffic from
 # the internal HTTP proxy.
 tcpInPort=80
@@ -188,7 +190,6 @@ udpOutPort=53
 # Specify alternative DNS servers for this container to use. If left blank, or
 # not specified, then the internal DNS server will be used (recommended).
 # Allowed values: valid IP address or none
-# Default: unlimited
 customDNS=
 
 ################################################################################
@@ -202,11 +203,11 @@ customDNS=
 #
 # 2. onStop:
 #       This command is run when the container is stopped, and before it
-#       is destroyed. onStop commands should alway be listed last.
+#       is destroyed. onStop commands should always be listed last.
 #       e.g. onStop= service postgresql stop
 #
 # 3. installPackage
-#       When this container is build, the package listed will be installed.
+#       When this container is built, the package listed will be installed.
 #       Any dependencies of the package specified will be installed.
 #       e.g. installPackage=nginx
 #
@@ -218,13 +219,13 @@ customDNS=
 #       or folder will be copied. Folders will be created in
 #       the container first if they do not exist
 #       e.g. fileFolderMapping= postgresql.conf /usr/local/pgsql/data/
+#            fileFolderMapping=partition/mySSLCerts /usr/local/etc/nginx/ssl
 #
 # ***** Below is a example of a typical Nginx and PostgreSQL install *****
 
 onStart= mkdir /usr/local/etc/example/sslFolder
 
-fileFolderMapping=partition/ssl/star.{{ENV}}.vuid.com /usr/local/etc/sslFolder
-fileFolderMapping=partition/credentials /usr/local/credentials
+fileFolderMapping=partition/mySSLCerts/star.example.com /usr/local/etc/sslFolder
 onStart= mkdir /usr/local/pgsql
 onStart= mkdir /usr/local/pgsql/data
 onStart= mkdir /usr/local/pgsql/data/ssl
