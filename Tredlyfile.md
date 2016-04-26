@@ -95,13 +95,15 @@ maxRam=
 #### FIREWALL AND PROXY CONFIGURATION
 
 ## HTTP/HTTPS (layer7) Proxy Configuration [optional]
-# Group of properties for URL(s) the container services and responds to
-# Each group has 5 different properties that can be set:
+# Group of properties for URL(s) the container services and responds to.
+# Each group has 5 different properties that can be set. Each property in the
+# set must be proceeded by a number (see examples below):
 #
 # 1. url
-#     This is a full URL, including any additional path, but excluding the protocol. 
-#     Any traffic that is received by the host for this particular URL will be directed to this
-#     container. Only 1 URL can be specified per group of properties.
+#     This is a full URL, including any additional path, but excluding the
+#     protocol. Any traffic that is received by the host for this particular URL
+#     will be directed to this container. Only 1 URL can be specified per group
+#     of properties.
 #     e.g. url1=www.example.com/blah
 #
 # 2. urlRedirect [optional]
@@ -111,16 +113,18 @@ maxRam=
 #          urlRedirect1=https://otherexample.com
 #
 # 3. urlCert [optional]
-#     SSL configuration for URL - corresponds to a ssl definition file within nginx/sslconfig. 
-#     urlCert is folder name containing server.crt and server.key for this URL. 
-#     If URL has urlCert entered proxy will automatically redirect HTTP traffic to HTTPS URL. 
-#     If urlCert is not specified connections to HTTPS will result in 404 error.
+#     SSL configuration for URL - corresponds to a ssl definition file within
+#     nginx/sslconfig. urlCert is folder name containing server.crt and
+#     server.key for this URL. If URL has urlCert entered proxy will
+#     automatically redirect HTTP traffic to HTTPS URL. If urlCert is not
+#     specified connections to HTTPS will result in 404 error.
 #     e.g. urlCert1=star.{{ENV}}.vuid.com
 #
 # 4. urlWebsocket [optional]
 #     Enable Websockets for this URL. Additional headers will be set by the
-#     layer7 proxy to allow Websocket connections to be persistent, and connection upgrades 
-#     of http:// to ws:// or https:// to wss:// will occur automatically.
+#     layer7 proxy to allow Websocket connections to be persistent, and
+#     connection upgrades of http:// to ws:// or https:// to wss:// will occur
+#     automatically.
 #     Allowed values: yes, no
 #     Default: no
 #     e.g. urlWebsocket1=yes
@@ -167,9 +171,9 @@ layer4Proxy=
 # Allowed values: integer, any (all ports) or blank
 # One port per line
 # ** Note: tcpOutPort=80, tcpOutPort=443 and udpOutPort=53 are required values.
-# ** Note: if your container services a URL make sure tcpInPort=80 or tcpInPort=443 is set so
-# this containers firewall is open on this port and can receive traffic from
-# the internal HTTP proxy.
+# ** Note: if your container services a URL make sure tcpInPort=80 or
+# tcpInPort=443 is set so this containers firewall is open on this port and can
+# receive traffic from the internal HTTP proxy.
 tcpInPort=80
 tcpInPort=443
 udpInPort=
