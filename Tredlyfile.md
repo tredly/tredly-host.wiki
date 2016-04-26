@@ -118,7 +118,7 @@ maxRam=
 #     server.key for this URL. If URL has urlCert entered proxy will
 #     automatically redirect HTTP traffic to HTTPS URL. If urlCert is not
 #     specified connections to HTTPS will result in 404 error.
-#     e.g. urlCert1=star.{{ENV}}.vuid.com
+#     e.g. urlCert1=star.vuid.com
 #
 # 4. urlWebsocket [optional]
 #     Enable Websockets for this URL. Additional headers will be set by the
