@@ -1,1 +1,1 @@
-Tredly's documentation and wiki is available at http://www.tredly.com/docs
+Documentation and wiki for all Tredly products is available at http://www.tredly.com/docs
